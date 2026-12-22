@@ -31,16 +31,22 @@ clang -o caesar pset2/Caesar.c -lcs50
 clang -o recover pset3/recover/recover.c
 ./recover pset3/recover/card.raw
 
-clang -o resize pset3/resize/less/resize.c
-./resize 2 small.bmp large.bmp       # run inside pset3/resize/less
+cd pset3/resize/less
+clang -o resize resize.c
+./resize 2 small.bmp large.bmp
 
-cd pset4/speller && make speller
-./speller dictionaries/large keys/austen.txt
+cd pset4/speller
+make speller
+./speller dictionaries/large <text file>   # the course's sample texts are not included
 ```
 
 ### Website (pset5)
 
 Open `pset5/Seven Wonders of the World/index.html` in a browser.
+
+The Petra photo (`jordan.png`) is
+[Al-Khazneh (The Treasury) 2, Petra, Jordan](https://commons.wikimedia.org/wiki/File:Al-Khazneh_(The_Treasury)_2,_Petra,_Jordan.jpg)
+by Vyacheslav Argenberg, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), scaled down.
 
 ### Python (pset6)
 
@@ -74,12 +80,13 @@ pip install -r requirements.txt
 flask run
 ```
 
-`app.py` and `update.py` open the databases at the absolute path
-`/home/recep/CS50/pset8/finance/`. Change these paths to match your machine before running.
-`Finance.db` stores users and their transaction history. `Tickers.db` holds the list of
-Borsa Istanbul tickers, whose prices `update.py` keeps refreshing from Yahoo Finance in the background.
+Then open http://127.0.0.1:5000 and register an account. Prices come from Yahoo Finance, so an
+internet connection is needed. Use Yahoo symbols such as `AAPL`, or `AVOD.IS` for Borsa Istanbul.
 
-The helper scripts were used to build `Tickers.db`. Their file paths are hardcoded too:
+`Finance.db` stores users and their transaction history. `Tickers.db` holds the list of
+Borsa Istanbul tickers shown on the Live page; `update.py` refreshes their prices in the background.
+
+The helper scripts were used to build `Tickers.db`. They add to the existing files, so there is no need to run them again:
 
 - `pset8/Finance_csv/app.py` checks every company in `Companies.csv` on Yahoo Finance and writes
   those listed on Borsa Istanbul to `Companies+.csv` and the others to `Companies-.csv`.
