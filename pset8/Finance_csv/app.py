@@ -1,9 +1,14 @@
 import csv
+import os
 import yfinance as yf
+
+# Directory of this file, where the csv files are stored
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 def main():
 
     #Open Companies file
-    with open('/home/recep/CS50/Finance/Companies.csv', newline='') as csvfile:
+    with open(os.path.join(BASE_DIR, 'Companies.csv'), newline='') as csvfile:
         reader = csv.reader(csvfile, delimiter=' ', quotechar='|')
 
 
@@ -11,12 +16,12 @@ def main():
             try:
                 if yf.Ticker(row[0]+".IS").info:
                     #Open Companies+ file for add companies which have bist
-                    with open('/home/recep/CS50/Finance/Companies+.csv', 'a',newline='') as csvfile2:
+                    with open(os.path.join(BASE_DIR, 'Companies+.csv'), 'a',newline='') as csvfile2:
                         writer = csv.writer(csvfile2, delimiter=' ', quotechar='|', quoting=csv.QUOTE_MINIMAL)
                         writer.writerow([row[0]+".IS"])
             except:
                 #Open Companies- file for add companies which have not bist
-                with open('/home/recep/CS50/Finance/Companies-.csv', 'a',newline='') as csvfile2:
+                with open(os.path.join(BASE_DIR, 'Companies-.csv'), 'a',newline='') as csvfile2:
                     writer = csv.writer(csvfile2, delimiter=' ', quotechar= '|', quoting=csv.QUOTE_MINIMAL)
                     writer.writerow([row[0]])
 

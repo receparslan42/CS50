@@ -1,11 +1,12 @@
 from datetime import datetime
+import os
 import threading
 import sqlite3
 import yfinance as yf
 import numpy as np
 
 # Open database for show tickers
-Tickers_con = sqlite3.connect(r"/home/recep/CS50/pset8/finance/Tickers.db", check_same_thread=False)
+Tickers_con = sqlite3.connect(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Tickers.db"), check_same_thread=False)
 Tickers_cur = Tickers_con.cursor()
 
 Data=[]

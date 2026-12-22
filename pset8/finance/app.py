@@ -6,6 +6,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from helpers import apology, login_required, lookup, usd
 
+import os
 import sqlite3
 from update import get_data
 import threading
@@ -34,12 +35,15 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
+# Directory of this file, where the databases are stored
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # Open cursor database for users data
-finance_con = sqlite3.connect(r"/home/recep/CS50/pset8/finance/Finance.db",check_same_thread=False)
+finance_con = sqlite3.connect(os.path.join(BASE_DIR, "Finance.db"),check_same_thread=False)
 finance_cur = finance_con.cursor()
 
 # Open database for show tickers
-Tickers_con = sqlite3.connect(r"/home/recep/CS50/pset8/finance/Tickers.db", check_same_thread=False)
+Tickers_con = sqlite3.connect(os.path.join(BASE_DIR, "Tickers.db"), check_same_thread=False)
 Tickers_cur = Tickers_con.cursor()
 
 

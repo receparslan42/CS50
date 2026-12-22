@@ -1,12 +1,16 @@
 import sqlite3
 import csv
+import os
 import yfinance as yf
 
+# Directory of this file, where Tickers.db is stored
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 def main():
-    con = sqlite3.connect("/home/recep/CS50/Finance_db/Tickers.db")
+    con = sqlite3.connect(os.path.join(BASE_DIR, "Tickers.db"))
     db = con.cursor()
 
-    with open("/home/recep/CS50/Finance_csv/Companies+.csv",newline="") as csvfile:
+    with open(os.path.join(BASE_DIR, "..", "Finance_csv", "Companies+.csv"),newline="") as csvfile:
         reader = csv.reader(csvfile, delimiter=" ", quotechar="|")
         for row in reader:
             try:
