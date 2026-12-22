@@ -40,6 +40,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Open cursor database for users data
 finance_con = sqlite3.connect(os.path.join(BASE_DIR, "Finance.db"),check_same_thread=False)
+finance_con.row_factory = sqlite3.Row
 finance_cur = finance_con.cursor()
 
 # Open database for show tickers
@@ -53,7 +54,7 @@ def index():
     """Show portfolio of stocks"""
 
     # Get data from database for stock
-    data = finance_cur.execute("SELECT symbol,SUM(shares) FROM history WHERE id = ? GROUP BY symbol HAVING SUM(shares) > 0", str(session["user_id"]))
+    data = finance_cur.execute("SELECT symbol,SUM(shares) FROM history WHERE id = ? GROUP BY symbol HAVING SUM(shares) > 0", [session["user_id"]]).fetchall()
     symbols = []
     shares = []
     prices = []
@@ -107,7 +108,7 @@ def buy():
             data = lookup(request.form.get("symbol"));
 
             # Get user cash from database
-            cash = finance_cur.execute("SELECT cash FROM users WHERE id=?", str(session["user_id"]))[0]
+            cash = finance_cur.execute("SELECT cash FROM users WHERE id=?", [session["user_id"]]).fetchone()[0]
 
             # Ensure symbol was valid
             if data is None:
@@ -119,10 +120,11 @@ def buy():
             
             # Get and update user cash after bougt shares
             cash = cash-float(data["price"])*float(request.form.get("shares"))
-            finance_cur.execute("UPDATE users SET cash = ? WHERE id = ?",cash,str(session["user_id"]))
+            finance_cur.execute("UPDATE users SET cash = ? WHERE id = ?",[cash,session["user_id"]])
 
             # Set user history
-            finance_cur.execute("INSERT INTO history VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)", session["user_id"], data["symbol"], request.form.get("shares"), usd(data["price"]))
+            finance_cur.execute("INSERT INTO history VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)", [session["user_id"], data["symbol"], request.form.get("shares"), usd(data["price"])])
+            finance_con.commit()
 
             # Redirect user to homepage
             return redirect("/")
@@ -153,7 +155,7 @@ def history():
     """Show history of transactions"""
 
     # Get history data from database
-    data = finance_cur.execute("SELECT * FROM history WHERE id = ?",[session["user_id"]])
+    data = finance_cur.execute("SELECT * FROM history WHERE id = ?",[session["user_id"]]).fetchall()
     return render_template("history.html",rows = data)
 
 
@@ -284,7 +286,7 @@ def sell():
             return apology("MISSIN SHARES",400)
         
         # Get data from database for stock
-        data = finance_cur.execute("SELECT symbol,SUM(shares) FROM history WHERE id = ? GROUP BY symbol HAVING SUM(shares) > 0",str(session["user_id"]))
+        data = finance_cur.execute("SELECT symbol,SUM(shares) FROM history WHERE id = ? GROUP BY symbol HAVING SUM(shares) > 0",[session["user_id"]]).fetchall()
 
         # Add data of stock to a list
         stocks = []
@@ -301,22 +303,23 @@ def sell():
             return apology("PLEASE SELECT A SYMBOL",400)
 
         # Check the requested shares from stock
-        if dicts[request.form.get("symbol")] < int(request.form.get("shares")):
+        if dicts.get(request.form.get("symbol"), 0) < int(request.form.get("shares")):
             return apology("TOO MANY SHARES",400)
         
         # Sell shares and redirect user to homepage
         else:
-            cash = (finance_cur.execute("SELECT cash FROM users WHERE id = ?", session["user_id"]))[0]["cash"]
+            cash = (finance_cur.execute("SELECT cash FROM users WHERE id = ?", [session["user_id"]])).fetchone()["cash"]
             price = (lookup(request.form.get("symbol")))["price"]
-            finance_cur.execute("INSERT INTO history VALUES (?, ?, -?, ?, CURRENT_TIMESTAMP)",session["user_id"],request.form.get("symbol"),request.form.get("shares"),usd(price))
-            finance_cur.execute("UPDATE users SET cash = ? WHERE id = ?", cash + price * int(request.form.get("shares")),session["user_id"])
+            finance_cur.execute("INSERT INTO history VALUES (?, ?, -?, ?, CURRENT_TIMESTAMP)",[session["user_id"],request.form.get("symbol"),request.form.get("shares"),usd(price)])
+            finance_cur.execute("UPDATE users SET cash = ? WHERE id = ?", [cash + price * int(request.form.get("shares")),session["user_id"]])
+            finance_con.commit()
             return redirect("/")
     
     # User reached route via GET (as by clicking a link or via redirect)
     else:
 
         # Get symbols from database for options menu
-        data = finance_cur.execute("SELECT symbol,SUM(shares) FROM history WHERE id = ? GROUP BY symbol HAVING SUM(shares) > 0",str(session["user_id"]))
+        data = finance_cur.execute("SELECT symbol,SUM(shares) FROM history WHERE id = ? GROUP BY symbol HAVING SUM(shares) > 0",[session["user_id"]]).fetchall()
         symbols = []
         for stock in data:
             symbols.append(stock["symbol"])
@@ -332,7 +335,7 @@ def password():
     if request.method == "POST":
         
         # Get user password hash
-        password = finance_cur.execute("SELECT hash FROM users WHERE id = ?", session["user_id"])[0]
+        password = finance_cur.execute("SELECT hash FROM users WHERE id = ?", [session["user_id"]]).fetchone()[0]
 
         # Check user input for match current password
         if check_password_hash(password,request.form.get("CurrentPassword")):
@@ -347,7 +350,8 @@ def password():
                 
                 #Change password
                 else:
-                    finance_cur.execute("UPDATE users SET hash = ? WHERE id = ?",generate_password_hash(request.form.get("NewPassword")),session["user_id"])
+                    finance_cur.execute("UPDATE users SET hash = ? WHERE id = ?",[generate_password_hash(request.form.get("NewPassword")),session["user_id"]])
+                    finance_con.commit()
                     flash("PASSWORD CHANGED")
                     return redirect("/")
             else:
@@ -400,4 +404,5 @@ def errorhandler(e):
 for code in default_exceptions:
     app.errorhandler(code)(errorhandler)
 
-threading.Thread(target=get_data,).start()
+# Run in background, daemon lets the app stop with Ctrl+C
+threading.Thread(target=get_data, daemon=True).start()
