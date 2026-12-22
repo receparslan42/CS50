@@ -1,2 +1,4 @@
-flask
+cs50
+Flask
 nltk
+Werkzeug
