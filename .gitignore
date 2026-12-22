@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+_pycache_/
+*.pyc
+
+# Editor settings
+.vscode/
+
+# Compiled C files
+*.o
+*.exe
+
+# SQLite temporary files (keep *.db)
+*.db-wal
+*.db-shm
+
+# Compiled programs without an extension
+/pset2/Vigenere
+/pset3/recover/aa
+/pset3/recover/recover
+/pset3/recover/recover.1
+/pset3/resize/less/copy
+/pset3/resize/less/resize
+/pset4/list/list1
+/pset4/list/list2
+/pset4/list/list3
+/pset4/list/swap
+/pset4/speller/speller
